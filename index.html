@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSIR NET 704 Studio</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0b1020;color:#eef2ff}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+.card{background:#121a30;border:1px solid #26355c;border-radius:14px;padding:14px;margin-top:12px}
+textarea,select,button{width:100%;border-radius:10px;padding:11px;font-size:15px;box-sizing:border-box}
+textarea{background:#0c1326;color:#fff;border:1px solid #26355c;min-height:96px}
+select{background:#182340;color:#fff;border:1px solid #26355c;margin-top:8px}
+button{background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff;border:0;margin-top:10px;font-weight:600;cursor:pointer}
+.ok{color:#4ade80;font-weight:700}.bad{color:#fb7185;font-weight:700}
+pre{white-space:pre-wrap;margin:8px 0 0;font-family:inherit;line-height:1.5}
+</style></head><body>
+<div class="wrap">
+  <h2>CSIR NET (704) · Verified Math Studio</h2>
+  <div class="card">
+    <textarea id="q" placeholder="Evaluate lim_{x->0} (exp(x) - 1 - x) / x**2."></textarea>
+    <select id="part"><option value="AUTO">Auto Part</option><option value="A">Part A (+2/-0.5)</option><option value="B">Part B (+3/-0.75)</option><option value="C">Part C (+4.75/0)</option></select>
+    <button onclick="solve()">Solve & Verify</button>
+  </div>
+  <div class="card" id="out">Ready.</div>
+</div>
+<script>
+async function solve(){
+  const out = document.getElementById('out');
+  const t0 = performance.now();
+  out.textContent = 'Verifying with SymPy + Gemini...';
+  const r = await fetch('/api/solve', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({question: document.getElementById('q').value, part_hint: document.getElementById('part').value})
+  });
+  const d = await r.json();
+  const ms = Math.round(performance.now() - t0);
+  const ok = d.check && d.check.ok;
+  const m = d.data || {};
+  out.innerHTML = `<div class="${ok?'ok':'bad'}">${ok?'VERIFIED':'UNVERIFIED'} · ${d.cached?'CACHE':'LIVE'} · ${ms}ms</div>`
+    + `<div style="margin-top:8px">$$${m.latex_summary || m.final_answer || ''}$$</div>`
+    + `<pre>Answer: ${m.final_answer || ''}\nShortcut: ${m.shortcut || ''}\nEdge: ${m.counterexample_or_edge || ''}\n\n${m.explanation || ''}</pre>`;
+  if (window.renderMathInElement) renderMathInElement(out
