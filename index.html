@@ -1,44 +1,262 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CSIR NET 704 Studio</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<style>
-body{margin:0;font-family:system-ui,sans-serif;background:#0b1020;color:#eef2ff}
-.wrap{max-width:860px;margin:0 auto;padding:16px}
-.card{background:#121a30;border:1px solid #26355c;border-radius:14px;padding:14px;margin-top:12px}
-textarea,select,button{width:100%;border-radius:10px;padding:11px;font-size:15px;box-sizing:border-box}
-textarea{background:#0c1326;color:#fff;border:1px solid #26355c;min-height:96px}
-select{background:#182340;color:#fff;border:1px solid #26355c;margin-top:8px}
-button{background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff;border:0;margin-top:10px;font-weight:600;cursor:pointer}
-.ok{color:#4ade80;font-weight:700}.bad{color:#fb7185;font-weight:700}
-pre{white-space:pre-wrap;margin:8px 0 0;font-family:inherit;line-height:1.5}
-</style></head><body>
-<div class="wrap">
-  <h2>CSIR NET (704) · Verified Math Studio</h2>
-  <div class="card">
-    <textarea id="q" placeholder="Evaluate lim_{x->0} (exp(x) - 1 - x) / x**2."></textarea>
-    <select id="part"><option value="AUTO">Auto Part</option><option value="A">Part A (+2/-0.5)</option><option value="B">Part B (+3/-0.75)</option><option value="C">Part C (+4.75/0)</option></select>
-    <button onclick="solve()">Solve & Verify</button>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Apex Omni-Math Studio v13.0</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root{--bg:#0b1020;--panel:#131b33;--panel2:#192444;--text:#eef2ff;--muted:#9fb0d8;--accent:#60a5fa;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--border:#26355e}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+    .wrap{max-width:1080px;margin:0 auto;padding:18px}
+    header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--border);padding-bottom:14px}
+    h1{margin:0;font-size:1.3rem}
+    .sub{color:var(--muted);font-size:.85rem}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+    .tab{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+    .tab.active{background:var(--accent);color:#061126;border-color:var(--accent)}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+    label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px}
+    select,input,textarea{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:.95rem}
+    textarea{min-height:110px;resize:vertical}
+    .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    button.primary{background:var(--accent);color:#061126;border:none;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer}
+    button.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:10px;cursor:pointer}
+    .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.76rem;font-weight:700}
+    .ok{background:rgba(52,211,153,.16);color:var(--ok)}
+    .warn{background:rgba(251,191,36,.16);color:var(--warn)}
+    .bad{background:rgba(248,113,113,.16);color:var(--bad)}
+    pre{white-space:pre-wrap;background:var(--panel2);padding:12px;border-radius:10px;border:1px solid var(--border);overflow:auto}
+    ul{margin:6px 0 0 18px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Apex Omni-Math Studio v13.0</h1>
+        <div class="sub">Audit-First • Multilingual • Self-Evolving • Anti-Clone Protected</div>
+      </div>
+      <div class="row" id="healthBar"><span class="badge warn">Checking...</span></div>
+    </header>
+
+    <div class="card">
+      <div class="grid">
+        <div><label>Client Key (X-App-Key)</label><input id="clientKey" type="password" placeholder="Optional if disabled" /></div>
+        <div><label>Admin Token (for Evolution/Teach)</label><input id="adminToken" type="password" placeholder="Optional if disabled" /></div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="solve">Solve & Audit</button>
+      <button class="tab" data-tab="problem">Problem Forge</button>
+      <button class="tab" data-tab="theorem">Theorem Forge</button>
+      <button class="tab" data-tab="evolution">Evolution & Score</button>
+    </div>
+
+    <section id="tab-solve" class="card">
+      <div class="grid">
+        <div><label>Language</label><select id="solveLang"><option value="AUTO">AUTO</option><option value="te">Telugu</option><option value="en">English</option><option value="hi">Hindi</option><option value="ta">Tamil</option><option value="kn">Kannada</option></select></div>
+        <div><label>Level</label><select id="solveLevel"><option value="AUTO">AUTO</option><option value="SCHOOL">SCHOOL</option><option value="INTER">INTER</option><option value="DEGREE">DEGREE</option><option value="PG_CSIR">PG_CSIR</option><option value="OLYMPIAD">OLYMPIAD</option><option value="PHD">PHD</option></select></div>
+        <div><label>CSIR Part</label><select id="solvePart"><option value="AUTO">AUTO</option><option value="A">Part A</option><option value="B">Part B</option><option value="C">Part C</option></select></div>
+      </div>
+      <label>Math Problem</label>
+      <textarea id="solveInput" placeholder="e.g. Find lim_{x->0} sin(x)/x"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="solveStreamBtn">Solve (Live Stream)</button>
+        <button class="ghost" id="solveFastBtn">Solve (JSON)</button>
+        <span class="sub" id="streamStatus"></span>
+      </div>
+      <div id="solveOut" style="margin-top:14px"></div>
+    </section>
+
+    <section id="tab-problem" class="card hidden">
+      <div class="grid">
+        <div><label>Topic</label><input id="probTopic" value="Eigenvalues & Compact Operators" /></div>
+        <div><label>Level</label><select id="probLevel"><option>PG_CSIR</option><option>OLYMPIAD</option><option>DEGREE</option><option>PHD</option></select></div>
+        <div><label>Format</label><select id="probFormat"><option>MCQ</option><option>MULTI_SELECT</option><option>PROOF_OR_SHORT</option></select></div>
+        <div><label>Language</label><select id="probLang"><option value="AUTO">AUTO</option><option value="te">Telugu</option><option value="en">English</option></select></div>
+      </div>
+      <button class="primary" id="forgeProbBtn">Create New Problem</button>
+      <div id="probOut" style="margin-top:14px"></div>
+    </section>
+
+    <section id="tab-theorem" class="card hidden">
+      <div class="grid">
+        <div><label>Domain</label><input id="thmDomain" value="Topology / Functional Analysis" /></div>
+        <div><label>Level</label><select id="thmLevel"><option>PG_CSIR</option><option>PHD</option><option>OLYMPIAD</option><option>DEGREE</option></select></div>
+        <div><label>Language</label><select id="thmLang"><option value="AUTO">AUTO</option><option value="en">English</option><option value="te">Telugu</option></select></div>
+      </div>
+      <label>Inspiration</label>
+      <input id="thmInsp" placeholder="Generalize Bolzano-Weierstrass" style="margin-bottom:10px" />
+      <button class="primary" id="forgeThmBtn">Create Theorem & Proof</button>
+      <div id="thmOut" style="margin-top:14px"></div>
+    </section>
+
+    <section id="tab-evolution" class="card hidden">
+      <div class="row" style="margin-bottom:12px">
+        <button class="primary" id="refreshEvoBtn">Refresh Evolution</button>
+      </div>
+      <div class="grid">
+        <div><label>Teach Topic</label><input id="teachTopic" placeholder="Topology" /></div>
+        <div><label>Rule / Shortcut</label><input id="teachRule" placeholder="Every compact Hausdorff space is normal." /></div>
+      </div>
+      <button class="ghost" id="teachBtn" style="margin-bottom:14px">Teach Agent</button>
+      <div id="evoOut"></div>
+      <hr style="border-color:var(--border);margin:16px 0" />
+      <h3>CSIR NET 704 Score Calculator</h3>
+      <div class="grid">
+        <div><label>A Correct</label><input type="number" id="ac" value="10" /></div>
+        <div><label>A Wrong</label><input type="number" id="aw" value="2" /></div>
+        <div><label>B Correct</label><input type="number" id="bc" value="18" /></div>
+        <div><label>B Wrong</label><input type="number" id="bw" value="3" /></div>
+        <div><label>C Correct</label><input type="number" id="cc" value="14" /></div>
+        <div><label>C Wrong</label><input type="number" id="cw" value="1" /></div>
+      </div>
+      <button class="primary" id="calcScoreBtn">Calculate Score</button>
+      <div id="scoreOut" style="margin-top:10px"></div>
+    </section>
   </div>
-  <div class="card" id="out">Ready.</div>
-</div>
-<script>
-async function solve(){
-  const out = document.getElementById('out');
-  const t0 = performance.now();
-  out.textContent = 'Verifying with SymPy + Gemini...';
-  const r = await fetch('/api/solve', {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({question: document.getElementById('q').value, part_hint: document.getElementById('part').value})
-  });
-  const d = await r.json();
-  const ms = Math.round(performance.now() - t0);
-  const ok = d.check && d.check.ok;
-  const m = d.data || {};
-  out.innerHTML = `<div class="${ok?'ok':'bad'}">${ok?'VERIFIED':'UNVERIFIED'} · ${d.cached?'CACHE':'LIVE'} · ${ms}ms</div>`
-    + `<div style="margin-top:8px">$$${m.latex_summary || m.final_answer || ''}$$</div>`
-    + `<pre>Answer: ${m.final_answer || ''}\nShortcut: ${m.shortcut || ''}\nEdge: ${m.counterexample_or_edge || ''}\n\n${m.explanation || ''}</pre>`;
-  if (window.renderMathInElement) renderMathInElement(out
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    function renderMath(el){ if(window.renderMathInElement){ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false}); } }
+
+    $('clientKey').value = localStorage.getItem('apex_client_key') || '';
+    $('adminToken').value = localStorage.getItem('apex_admin_token') || '';
+    $('clientKey').addEventListener('input', e => localStorage.setItem('apex_client_key', e.target.value.trim()));
+    $('adminToken').addEventListener('input', e => localStorage.setItem('apex_admin_token', e.target.value.trim()));
+
+    function apiHeaders(admin=false){
+      const h = {'Content-Type':'application/json'};
+      const ck = $('clientKey').value.trim();
+      const at = $('adminToken').value.trim();
+      if(ck) h['X-App-Key'] = ck;
+      if(admin && at) h['X-Admin-Token'] = at;
+      return h;
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('section[id^="tab-"]').forEach(s => s.classList.add('hidden'));
+      $('tab-' + btn.dataset.tab).classList.remove('hidden');
+      if (btn.dataset.tab === 'evolution') loadEvolution();
+    }));
+
+    async function loadHealth(){
+      try{
+        const r = await fetch('/health'); const d = await r.json();
+        $('healthBar').innerHTML = `<span class="badge ok">v${esc(d.version)}</span><span class="badge ${d.client_key_enforced?'ok':'warn'}">Key:${d.client_key_enforced?'ON':'OFF'}</span>`;
+      }catch{ $('healthBar').innerHTML = `<span class="badge bad">Offline</span>`; }
+    }
+
+    function renderSolveResult(res, q){
+      const d = res.data || {};
+      const mistakes = (d.detected_mistakes || []).map(m => `<li>${esc(m)}</li>`).join('') || '<li>None</li>';
+      const steps = (d.thinking_steps || []).map(s => `<li>${esc(s)}</li>`).join('');
+      const el = $('solveOut');
+      el.innerHTML = `
+        <div class="row" style="margin-bottom:8px">
+          <span class="badge ${res.status==='verified'?'ok':'warn'}">${esc(res.status)}</span>
+          <span class="sub">Model: ${esc(res.model_used||'')} • Total: ${esc(res.timing_ms?.total??'')}ms</span>
+        </div>
+        <div class="card"><strong>Final Answer:</strong> ${esc(d.final_answer)}</div>
+        <div class="card"><strong>Corrected Problem:</strong> ${esc(d.corrected_problem)}</div>
+        <div class="card"><strong>Detected Mistakes:</strong><ul>${mistakes}</ul></div>
+        <div class="card"><strong>Thinking Steps:</strong><ul>${steps}</ul></div>
+        <div class="card"><strong>Explanation:</strong><p>${esc(d.explanation)}</p><strong>Shortcut:</strong> ${esc(d.shortcut)}<br/><strong>Edge Case:</strong> ${esc(d.counterexample_or_edge)}</div>
+        <div class="card"><strong>LaTeX Summary:</strong><pre>${esc(d.latex_summary)}</pre></div>
+        <div class="row">
+          <button class="ghost" onclick="sendFeedback('${esc(q)}','up','${esc(d.domain||'')}')">👍 Accurate</button>
+          <button class="ghost" onclick="sendFeedback('${esc(q)}','down','${esc(d.domain||'')}')">👎 Needs Fix</button>
+        </div>`;
+      renderMath(el);
+    }
+
+    window.sendFeedback = async (question, rating, domain) => {
+      const corr = rating === 'down' ? (prompt('Optional correction:') || '') : '';
+      const r = await fetch('/api/feedback',{method:'POST',headers:apiHeaders(false),body:JSON.stringify({question,rating,domain,user_correction:corr})});
+      const j = await r.json();
+      alert(j.ok ? 'Saved to Agent Memory' : (j.detail || 'Feedback failed'));
+    };
+
+    async function solveFast(){
+      const q = $('solveInput').value.trim(); if(!q) return;
+      $('streamStatus').textContent = 'Solving...';
+      const r = await fetch('/api/solve',{method:'POST',headers:apiHeaders(false),body:JSON.stringify({question:q,language:$('solveLang').value,level:$('solveLevel').value,part_hint:$('solvePart').value})});
+      const j = await r.json();
+      $('streamStatus').textContent = r.ok ? 'Done' : (j.detail || 'Error');
+      if(r.ok) renderSolveResult(j, q);
+    }
+
+    async function solveStream(){
+      const q = $('solveInput').value.trim(); if(!q) return;
+      $('streamStatus').textContent = 'Auditing...';
+      const r = await fetch('/api/solve/stream',{method:'POST',headers:apiHeaders(false),body:JSON.stringify({question:q,language:$('solveLang').value,level:$('solveLevel').value,part_hint:$('solvePart').value})});
+      if(!r.ok){ const j = await r.json().catch(()=>({})); $('streamStatus').textContent = j.detail || 'Error'; return; }
+      const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '';
+      while(true){
+        const {value, done} = await reader.read(); if(done) break;
+        buf += dec.decode(value, {stream:true});
+        const parts = buf.split('\n\n'); buf = parts.pop();
+        for(const p of parts){
+          const line = p.split('\n').find(x => x.startsWith('data: ')); if(!line) continue;
+          const ev = JSON.parse(line.slice(6));
+          if(ev.stage === 'auditing') $('streamStatus').textContent = 'Auditing...';
+          if(ev.stage === 'complete'){ $('streamStatus').textContent = 'Verified & Ready'; renderSolveResult(ev.result, q); }
+          if(ev.stage === 'error'){ $('streamStatus').textContent = ev.detail || 'Error'; }
+        }
+      }
+    }
+
+    $('solveStreamBtn').onclick = solveStream;
+    $('solveFastBtn').onclick = solveFast;
+
+    $('forgeProbBtn').onclick = async () => {
+      const r = await fetch('/api/create/problem',{method:'POST',headers:apiHeaders(false),body:JSON.stringify({topic:$('probTopic').value,level:$('probLevel').value,format:$('probFormat').value,language:$('probLang').value})});
+      const j = await r.json(); if(!r.ok){ alert(j.detail || 'Error'); return; }
+      const d = j.data || {};
+      const opts = (d.options||[]).map(o=>`<li>${esc(o)}</li>`).join('');
+      const steps = (d.solution_steps||[]).map(s=>`<li>${esc(s)}</li>`).join('');
+      $('probOut').innerHTML = `<div class="card"><span class="badge ${j.verified?'ok':'warn'}">${j.verified?'SymPy Verified':'Draft'}</span> <strong>${esc(d.title)}</strong><p>${esc(d.problem_statement)}</p><ul>${opts}</ul><hr/><strong>Answer:</strong> ${esc(d.final_answer)}<ul>${steps}</ul></div>`;
+      renderMath($('probOut'));
+    };
+
+    $('forgeThmBtn').onclick = async () => {
+      const r = await fetch('/api/create/theorem',{method:'POST',headers:apiHeaders(false),body:JSON.stringify({domain:$('thmDomain').value,inspiration:$('thmInsp').value,level:$('thmLevel').value,language:$('thmLang').value})});
+      const j = await r.json(); if(!r.ok){ alert(j.detail || 'Error'); return; }
+      const d = j.data || {};
+      const steps = (d.proof_steps||[]).map(s=>`<li>${esc(s)}</li>`).join('');
+      $('thmOut').innerHTML = `<div class="card"><span class="badge ${j.proof_audit_passed?'ok':'warn'}">Rigor ${esc(d.rigor_score)}</span> <strong>${esc(d.theorem_name)}</strong><p>${esc(d.statement)}</p><pre>${esc(d.latex_statement)}</pre><strong>Proof:</strong><ul>${steps}</ul><p><strong>Counterexample:</strong> ${esc(d.counterexample_when_assumption_fails)}</p></div>`;
+      renderMath($('thmOut'));
+    };
+
+    async function loadEvolution(){
+      const r = await fetch('/api/agent/evolution',{headers:apiHeaders(true)});
+      const j = await r.json();
+      $('evoOut').innerHTML = `<pre>${esc(JSON.stringify(j, null, 2))}</pre>`;
+    }
+    $('refreshEvoBtn').onclick = loadEvolution;
+
+    $('teachBtn').onclick = async () => {
+      const r = await fetch('/api/agent/teach',{method:'POST',headers:apiHeaders(true),body:JSON.stringify({topic:$('teachTopic').value,rule_text:$('teachRule').value})});
+      const j = await r.json(); alert(j.ok ? 'Rule taught' : (j.detail || 'Failed'));
+    };
+
+    $('calcScoreBtn').onclick = async () => {
+      const r = await fetch('/api/score',{method:'POST',headers:apiHeaders(false),body:JSON.stringify({part_a_correct:+$('ac').value,part_a_wrong:+$('aw').value,part_b_correct:+$('bc').value,part_b_wrong:+$('bw').value,part_c_correct:+$('cc').value,part_c_wrong:+$('cw').value})});
+      const j = await r.json();
+      $('scoreOut').innerHTML = `<span class="badge ok">Total: ${j.total}</span> (A: ${j.part_a}, B: ${j.part_b}, C: ${j.part_c})`;
+    };
+
+    loadHealth();
+  </script>
+</body>
+</html>
